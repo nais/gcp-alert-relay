@@ -43,7 +43,7 @@ jobs:
           images: ${{ env.REGISTRY }}/gcp-alert-relay
           tags: |
             type=ref,event=branch
-            type=sha
+            type=raw,value={{date 'YYYY-MM-DD-HHmmss'}}-{{short_sha}}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # ratchet:docker/build-push-action@v7
         with:
           context: .

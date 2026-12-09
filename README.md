@@ -3,7 +3,7 @@
 Receives GCP Monitoring alert webhooks and reposts them to Slack.
 
 Deployed as a public Cloud Run service in the `nais-io` project.
-The workflow pushes `sha-<short>` image tags.
+The workflow pushes image tags of the form `YYYY-MM-DD-HHmmss-sha`.
 Deploying a new version means bumping `alert_relay_image` in `terraform.tfvars` in nais-io-terraform-modules.
 
 ## Flow
