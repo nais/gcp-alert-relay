@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
+      - name: Image tag
+        id: tag
+        run: echo "tag=$(date -u +%Y-%m-%d-%H%M%S)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       - id: auth
         name: Authenticate to Google Cloud
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # ratchet:google-github-actions/auth@v3
@@ -43,7 +46,7 @@ jobs:
           images: ${{ env.REGISTRY }}/gcp-alert-relay
           tags: |
             type=ref,event=branch
-            type=raw,value={{date 'YYYY-MM-DD-HHmmss'}}-{{short_sha}}
+            type=raw,value=${{ steps.tag.outputs.tag }}
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # ratchet:docker/build-push-action@v7
         with:
           context: .
