@@ -29,7 +29,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /isalive", func(w http.ResponseWriter, _ *http.Request) {
-		w.Write([]byte("ok"))
+		w.Write([]byte("ok")) // #nosec G104
 	})
 	mux.Handle("/", relay.NewHandler(cfg))
 
