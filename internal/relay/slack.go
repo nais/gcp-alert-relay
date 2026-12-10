@@ -101,7 +101,11 @@ func formatMessage(p Payload) string {
 		if env := p.Incident.PolicyUserLabels["env"]; env != "" {
 			tenant += "/" + env
 		}
-		header = "[" + tenant + "] " + header
+
+		// Skip tenant-header for the global GCP events
+		if tenant != "gcp" {
+			header = "[" + tenant + "] " + header
+		}
 	}
 
 	var b strings.Builder
