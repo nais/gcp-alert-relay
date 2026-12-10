@@ -13,6 +13,7 @@ type Incident struct {
 	PolicyName       string            `json:"policy_name"`
 	ConditionName    string            `json:"condition_name"`
 	State            string            `json:"state"` // open, acknowledged, closed
+	Severity         string            `json:"severity"`
 	Summary          string            `json:"summary"`
 	URL              string            `json:"url"`
 	ResourceName     string            `json:"resource_name"`

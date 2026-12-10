@@ -75,19 +75,6 @@ func toMrkdwn(s string) string {
 	return markdownLink.ReplaceAllString(s, "<$2|$1>")
 }
 
-func stateEmoji(state string) string {
-	switch state {
-	case "open":
-		return ":red_circle:"
-	case "acknowledged":
-		return ":eyes:"
-	case "closed":
-		return ":white_check_mark:"
-	default:
-		return ":white_circle:"
-	}
-}
-
 // Tenant identity comes from the alert policy's user_labels; Slack custom
 // emoji are named after tenants by convention (:nav:, :ssb:, ...).
 func tenantEmoji(p Payload) string {
@@ -106,6 +93,10 @@ func formatMessage(p Payload) string {
 		header = p.Incident.PolicyName
 	}
 
+	if severity := p.Incident.Severity; severity != "" {
+		header = severity + ": " + header
+	}
+
 	if tenant := p.Incident.PolicyUserLabels["tenant"]; tenant != "" {
 		if env := p.Incident.PolicyUserLabels["env"]; env != "" {
 			tenant += "/" + env
@@ -114,7 +105,7 @@ func formatMessage(p Payload) string {
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s *%s*", stateEmoji(p.Incident.State), header)
+	fmt.Fprintf(&b, "*%s*", header)
 
 	if content := p.Incident.Documentation.Content; content != "" {
 		b.WriteString("\n")

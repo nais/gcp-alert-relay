@@ -25,6 +25,7 @@ func validPayload() string {
 			"incident_id": "abc123",
 			"policy_name": "[nav] Certificate expiry",
 			"state": "open",
+			"severity": "ERROR",
 			"summary": "Certificate expires soon",
 			"url": "https://console.cloud.google.com/monitoring/alerting/incidents/abc123",
 			"resource_name": "projects/nais-dev-1337",
@@ -111,7 +112,7 @@ func TestHappyPath(t *testing.T) {
 		t.Errorf("wrong channel: %v", received["channel"])
 	}
 	text, _ := received["text"].(string)
-	if !strings.Contains(text, ":red_circle: *[nav/prod] Certificate expires soon*") {
+	if !strings.Contains(text, "*[nav/prod] ERROR: Certificate expires soon*") {
 		t.Errorf("missing header in slack text:\n%s", text)
 	}
 	if received["icon_emoji"] != ":nav:" {
@@ -148,7 +149,7 @@ func TestNoLabelsFallsBackToPlainHeader(t *testing.T) {
 		t.Fatalf("expected 204, got %d", rec.Code)
 	}
 	text, _ := received["text"].(string)
-	if !strings.Contains(text, ":white_check_mark: *Resolved*") {
+	if !strings.Contains(text, "*Resolved*") {
 		t.Errorf("unexpected header:\n%s", text)
 	}
 	if _, exists := received["icon_emoji"]; exists {
