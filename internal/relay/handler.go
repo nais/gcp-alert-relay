@@ -52,7 +52,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		"resource", p.Incident.ResourceName,
 	)
 
-	if err := h.slack.PostMessage(r.Context(), h.config.SlackChannel, formatMessage(p)); err != nil {
+	if err := h.slack.PostMessage(r.Context(), h.config.SlackChannel, formatMessage(p), tenantEmoji(p)); err != nil {
 		slog.Error("slack delivery failed", "incident_id", p.Incident.IncidentID, "error", err)
 		// 5xx so GCP Monitoring retries the delivery instead of dropping it.
 		http.Error(w, "slack delivery failed", http.StatusBadGateway)

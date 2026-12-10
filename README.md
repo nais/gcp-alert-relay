@@ -4,7 +4,8 @@ Receives GCP Monitoring alert webhooks and reposts them to Slack.
 
 Deployed as a public Cloud Run service in the `nais-io` project.
 The workflow pushes image tags of the form `YYYY-MM-DD-HHmmss-sha`.
-Deploying a new version means bumping `alert_relay_image` in `terraform.tfvars` in nais-io-terraform-modules.
+Deploying a new version means bumping `alert_relay_image_tag` in `terraform.tfvars` in nais-io-terraform-modules and applying with Atlantis.
+The `update-versions` workflow there does the bump automatically as a daily PR.
 
 ## Flow
 

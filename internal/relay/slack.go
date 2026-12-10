@@ -27,12 +27,16 @@ func NewSlackClient(token string) *SlackClient {
 	}
 }
 
-func (c *SlackClient) PostMessage(ctx context.Context, channel, text string) error {
-	body, err := json.Marshal(map[string]any{
+func (c *SlackClient) PostMessage(ctx context.Context, channel, text, iconEmoji string) error {
+	payload := map[string]any{
 		"channel":      channel,
 		"text":         text,
 		"unfurl_links": false,
-	})
+	}
+	if iconEmoji != "" {
+		payload["icon_emoji"] = iconEmoji
+	}
+	body, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("marshaling slack request: %w", err)
 	}
@@ -84,6 +88,15 @@ func stateEmoji(state string) string {
 	}
 }
 
+// Tenant identity comes from the alert policy's user_labels; Slack custom
+// emoji are named after tenants by convention (:nav:, :ssb:, ...).
+func tenantEmoji(p Payload) string {
+	if tenant := p.Incident.PolicyUserLabels["tenant"]; tenant != "" {
+		return ":" + tenant + ":"
+	}
+	return ""
+}
+
 func formatMessage(p Payload) string {
 	header := p.Incident.Documentation.Subject
 	if header == "" {
@@ -91,6 +104,13 @@ func formatMessage(p Payload) string {
 	}
 	if header == "" {
 		header = p.Incident.PolicyName
+	}
+
+	if tenant := p.Incident.PolicyUserLabels["tenant"]; tenant != "" {
+		if env := p.Incident.PolicyUserLabels["env"]; env != "" {
+			tenant += "/" + env
+		}
+		header = "[" + tenant + "] " + header
 	}
 
 	var b strings.Builder

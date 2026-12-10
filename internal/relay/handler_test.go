@@ -29,6 +29,7 @@ func validPayload() string {
 			"url": "https://console.cloud.google.com/monitoring/alerting/incidents/abc123",
 			"resource_name": "projects/nais-dev-1337",
 			"started_at": 1733750000,
+			"policy_user_labels": {"scope": "urgent", "tenant": "nav", "env": "prod"},
 			"documentation": {
 				"content": "Certificate expires soon!\nMore details: [Alerting policy](https://console.cloud.google.com/monitoring/alerting?project=nais-dev-1337)",
 				"mime_type": "text/markdown"
@@ -110,14 +111,48 @@ func TestHappyPath(t *testing.T) {
 		t.Errorf("wrong channel: %v", received["channel"])
 	}
 	text, _ := received["text"].(string)
-	if !strings.Contains(text, ":red_circle: *Certificate expires soon*") {
+	if !strings.Contains(text, ":red_circle: *[nav/prod] Certificate expires soon*") {
 		t.Errorf("missing header in slack text:\n%s", text)
+	}
+	if received["icon_emoji"] != ":nav:" {
+		t.Errorf("wrong icon_emoji: %v", received["icon_emoji"])
 	}
 	if !strings.Contains(text, "<https://console.cloud.google.com/monitoring/alerting?project=nais-dev-1337|Alerting policy>") {
 		t.Errorf("markdown link not converted to mrkdwn:\n%s", text)
 	}
 	if !strings.Contains(text, "<https://console.cloud.google.com/monitoring/alerting/incidents/abc123|View incident in GCP Console>") {
 		t.Errorf("missing incident link:\n%s", text)
+	}
+}
+
+func TestNoLabelsFallsBackToPlainHeader(t *testing.T) {
+	var received map[string]any
+	slack := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		json.Unmarshal(body, &received)
+		json.NewEncoder(w).Encode(map[string]any{"ok": true})
+	}))
+	defer slack.Close()
+
+	h := NewHandler(testConfig())
+	h.slack.baseURL = slack.URL
+
+	payload := `{"version":"1.1","incident":{"state":"closed","summary":"Resolved","documentation":{}}}`
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(payload))
+	req.SetBasicAuth("gcp-monitoring", "secret-token")
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("expected 204, got %d", rec.Code)
+	}
+	text, _ := received["text"].(string)
+	if !strings.Contains(text, ":white_check_mark: *Resolved*") {
+		t.Errorf("unexpected header:\n%s", text)
+	}
+	if _, exists := received["icon_emoji"]; exists {
+		t.Errorf("icon_emoji should be omitted without tenant label, got %v", received["icon_emoji"])
 	}
 }
 

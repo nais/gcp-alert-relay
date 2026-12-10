@@ -9,16 +9,17 @@ type Payload struct {
 }
 
 type Incident struct {
-	IncidentID    string        `json:"incident_id"`
-	PolicyName    string        `json:"policy_name"`
-	ConditionName string        `json:"condition_name"`
-	State         string        `json:"state"` // open, acknowledged, closed
-	Summary       string        `json:"summary"`
-	URL           string        `json:"url"`
-	ResourceName  string        `json:"resource_name"`
-	StartedAt     int64         `json:"started_at"`
-	EndedAt       int64         `json:"ended_at"`
-	Documentation Documentation `json:"documentation"`
+	IncidentID       string            `json:"incident_id"`
+	PolicyName       string            `json:"policy_name"`
+	ConditionName    string            `json:"condition_name"`
+	State            string            `json:"state"` // open, acknowledged, closed
+	Summary          string            `json:"summary"`
+	URL              string            `json:"url"`
+	ResourceName     string            `json:"resource_name"`
+	StartedAt        int64             `json:"started_at"`
+	EndedAt          int64             `json:"ended_at"`
+	PolicyUserLabels map[string]string `json:"policy_user_labels"`
+	Documentation    Documentation     `json:"documentation"`
 }
 
 type Documentation struct {
