@@ -1,23 +1,9 @@
 [tools]
 go = "1.27"
-"go:github.com/sethvargo/ratchet" = "0.11.4"
-"aqua:sqlc-dev/sqlc" = "1.31.1"
-
-[tasks."generate"]
-description = "Generate all code"
-run = "mise run generate:sqlc ::: generate:go"
-
-[tasks."generate:sqlc"]
-description = "Generate Go code from SQL queries using sqlc"
-run = "sqlc generate"
 
 [tasks."generate:go"]
 description = "Generate Go"
 run = "go generate ./..."
-
-[tasks."ci:ratchet"]
-description = "Pin GitHub Actions versions"
-run = "ratchet pin .github/workflows/*.yaml"
 
 [tasks."check"]
 description = "Run all checks"
@@ -50,16 +36,6 @@ run = "go tool mvdan.cc/gofumpt -w ./"
 [tasks."fmt:gofix"]
 description = "Fix runs the Go fix tool (cmd/fix) on the named packages and applies suggested fixes."
 run = "go fix ./..."
-
-[tasks."local"]
-description = "Run Go locally"
-run = "fnox exec -- go run ."
-env._.file = ".env"
-
-[tasks."debug"]
-description = "Run dlv dap for Emacs Dape debugging"
-run = "fnox exec -- dlv dap --listen 127.0.0.1:55878 --log-dest /tmp/dlv-dap.log"
-env._.file = ".env"
 
 [tasks."test"]
 description = "Test Go code"
