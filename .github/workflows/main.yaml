@@ -8,6 +8,8 @@ env:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
       - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # ratchet:jdx/mise-action@v5
