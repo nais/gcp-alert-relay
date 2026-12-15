@@ -93,10 +93,6 @@ func formatMessage(p Payload) string {
 		header = p.Incident.PolicyName
 	}
 
-	if severity := p.Incident.Severity; severity != "" {
-		header = severity + ": " + header
-	}
-
 	if tenant := p.Incident.PolicyUserLabels["tenant"]; tenant != "" {
 		if env := p.Incident.PolicyUserLabels["env"]; env != "" {
 			tenant += "/" + env

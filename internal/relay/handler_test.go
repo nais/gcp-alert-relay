@@ -112,7 +112,7 @@ func TestHappyPath(t *testing.T) {
 		t.Errorf("wrong channel: %v", received["channel"])
 	}
 	text, _ := received["text"].(string)
-	if !strings.Contains(text, "*[nav/prod] ERROR: Certificate expires soon*") {
+	if !strings.Contains(text, "*[nav/prod] Certificate expires soon*") {
 		t.Errorf("missing header in slack text:\n%s", text)
 	}
 	if received["icon_emoji"] != ":nav:" {
