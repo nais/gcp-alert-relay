@@ -105,11 +105,14 @@ func formatMessage(p Payload) string {
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "*%s*", header)
-
-	if content := p.Incident.Documentation.Content; content != "" {
-		b.WriteString("\n")
-		b.WriteString(toMrkdwn(content))
+	if p.Incident.State == "closed" {
+		fmt.Fprintf(&b, "*:white_check_mark: Resolved:* %s", header)
+	} else {
+		fmt.Fprintf(&b, "*%s*", header)
+		if content := p.Incident.Documentation.Content; content != "" {
+			b.WriteString("\n")
+			b.WriteString(toMrkdwn(content))
+		}
 	}
 
 	if p.Incident.URL != "" {

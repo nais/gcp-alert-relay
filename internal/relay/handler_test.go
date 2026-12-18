@@ -138,7 +138,7 @@ func TestNoLabelsFallsBackToPlainHeader(t *testing.T) {
 	h := NewHandler(testConfig())
 	h.slack.baseURL = slack.URL
 
-	payload := `{"version":"1.1","incident":{"state":"closed","summary":"Resolved","documentation":{}}}`
+	payload := `{"version":"1.1","incident":{"state":"open","summary":"Resolved","documentation":{}}}`
 	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(payload))
 	req.SetBasicAuth("gcp-monitoring", "secret-token")
 
@@ -154,6 +154,55 @@ func TestNoLabelsFallsBackToPlainHeader(t *testing.T) {
 	}
 	if _, exists := received["icon_emoji"]; exists {
 		t.Errorf("icon_emoji should be omitted without tenant label, got %v", received["icon_emoji"])
+	}
+}
+
+func TestClosedIncidentRendersResolved(t *testing.T) {
+	var received map[string]any
+	slack := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		json.Unmarshal(body, &received)
+		json.NewEncoder(w).Encode(map[string]any{"ok": true})
+	}))
+	defer slack.Close()
+
+	h := NewHandler(testConfig())
+	h.slack.baseURL = slack.URL
+
+	payload := `{
+		"version": "1.1",
+		"incident": {
+			"incident_id": "xyz789",
+			"policy_name": "kafka-cost has not completed successfully for 25 hours",
+			"state": "closed",
+			"summary": "kafka-cost has not run successfully for 25 hours",
+			"url": "https://console.cloud.google.com/monitoring/alerting/incidents/xyz789",
+			"policy_user_labels": {"repo": "aiven-cost", "job": "kafka-cost"},
+			"documentation": {
+				"content": "The kafka-cost CronJob writes cost data to BigQuery daily.",
+				"mime_type": "text/markdown",
+				"subject": "kafka-cost has not run successfully for 25 hours"
+			}
+		}
+	}`
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(payload))
+	req.SetBasicAuth("gcp-monitoring", "secret-token")
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("expected 204, got %d", rec.Code)
+	}
+	text, _ := received["text"].(string)
+	if !strings.Contains(text, "*:white_check_mark: Resolved:* kafka-cost has not run successfully for 25 hours") {
+		t.Errorf("missing resolved header:\n%s", text)
+	}
+	if strings.Contains(text, "writes cost data to BigQuery") {
+		t.Errorf("documentation body should be dropped for closed incidents:\n%s", text)
+	}
+	if !strings.Contains(text, "<https://console.cloud.google.com/monitoring/alerting/incidents/xyz789|View incident in GCP Console>") {
+		t.Errorf("missing incident link:\n%s", text)
 	}
 }
 
